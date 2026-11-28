@@ -4,18 +4,17 @@
 #define LPC3                        1 /* always defined */
 #define __LDMUD__                   1 /* always defined */
 #define __EUIDS__                   1 /* always (for compatibility) */
-#define COMPAT_FLAG                 1 /* defined if the driver runs in compat mode */
-#define __COMPAT_MODE__             1 /* ditto */
+// COMPAT_FLAG and __COMPAT_MODE__ (defined if the driver runs in compat mode) come from driver.compatMode in lpc-config.json
 #define __STRICT_EUIDS__            1 /* defined if strict euid usage is enforced */
 #define __FILENAME_SPACES__         1 /* defined if filenames may contain spaces */
 
 // #define __MASTER_OBJECT__           "master_object" /* the name of the master object (in compat mode without leading '/') */
 // #define __FILE__                    "compiled_file" /* the name of the compiled file (in compat mode without leading '/') */
 #define __LINE__                    1 /* the current line number */
-#define __FUNCTION__                "function" /* the current function name */
+// __FUNCTION__ (the current function name) is defined by the parser in each function body
 // #define __DIR__                     "directory_path" /* the directory path of the compiled file (in compat mode without leading '/') */
 #define __PATH__(n)                 "/path/" /* the directory path of the compiled file without the <n> trailing elements (in compat mode without leading '/') */
-// #define __VERSION__                 "version_string" /* the version string of the driver */
+#define __VERSION__                 "3.6.1" /* the version string of the driver */
 #define __VERSION_MAJOR__           3 /* the major version number of the driver */
 #define __VERSION_MINOR__           6 /* the minor version number of the driver */
 #define __VERSION_MICRO__           1 /* the micro version number of the driver */
@@ -34,7 +33,7 @@
 #define __HEART_BEAT_INTERVAL__     1 /* the configured heartbeat time */
 #define __SYNCHRONOUS_HEART_BEAT__  1 /* defined if synchronous heartbeats are enabled */
 #define __MAX_COMMAND_LENGTH__      1 /* the maximum length a command from command(), execute_command() or H_MODIFY_COMMAND can have */
-#define __EFUN_DEFINED__(name)      0 /* if the efun 'name' exists, this macro evaluates to " 1 ", else to " 0 " */
+#define __EFUN_DEFINED__(name)      0 /* if the efun 'name' exists, this macro evaluates to " 1 ", else to " 0 " (the server tests the efun table in #if; elsewhere this is 0) */
 #define __DRIVER_LOG__              "driver_log" /* the name of the default debug.log file (within the mudlib); undefined if a different name has been specified on the commandline */
 #define __WIZLIST__                 "wizlist" /* the name of the (mudlib) file from where the driver read the initial WIZLIST information. It is undefined if the driver was configured to not read the information */
 
@@ -47,6 +46,8 @@
 #define __LPC_NOSAVE__              1 /* always defined */
 #define __LPC_STRUCTS__             1 /* always defined */
 #define __LPC_LWOBJECTS__           1 /* always defined */
+#define __LPC_COROUTINES__          1 /* always defined */
+#define __LPC_LPCTYPES__            1 /* always defined */
 #define __LPC_INLINE_CLOSURES__     1 /* always defined */
 #define __LPC_ARRAY_CALLS__         1 /* always defined */
 #define __BOOT_TIME__               1 /* the time() the driver was started */
@@ -83,6 +84,31 @@ object __LS__Int;
 object __LS__ReadonlyArray;
 object __LS__String;
 object __LS__Closure;
+
+// MARK: ldmud global structs (src/struct_spec)
+
+/** Options for compile_string(). */
+struct compile_string_options
+{
+    mapping|closure functions;
+    mapping|closure variables;
+    mapping|closure structs;
+    int use_object_functions;
+    int use_object_variables;
+    int use_object_structs;
+    int compile_expression;
+    int compile_block;
+    int as_async;
+    int detect_end;
+};
+
+/** Options for to_type(). */
+struct to_type_options
+{
+    string source_encoding;
+    string target_encoding;
+    int keep_zero;
+};
 
 // MARK: ldmud efuns
 

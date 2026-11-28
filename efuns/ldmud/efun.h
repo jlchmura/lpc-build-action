@@ -759,7 +759,7 @@ int trace(int traceflags);
  */
 string to_text(bytes bytesequence, string encoding);
 
-string to_text(int* bytes, string encoding);
+string to_text(int* byte_values, string encoding);
 
 string to_text(string unicode);
 
@@ -867,6 +867,21 @@ object to_object(object arg);
 lpctype to_lpctype(string type);
 
 /**
+ * to_type
+ *
+ * Converts <value> to <type>, applying any conversion recursively so that
+ * <value> conforms to <type>: for example, to_type(({ "10", "20" }), [int*])
+ * gives ({ 10, 20 }). If several conversions are possible, the first in the
+ * driver's table is used.
+ *
+ * <options> may give source_encoding (bytes to string), target_encoding
+ * (string to bytes) and keep_zero (leave a 0 as it is).
+ *
+ * @since Introduced in LDMud 3.6.8.
+ */
+mixed to_type(mixed value, lpctype type, void|struct to_type_options options);
+
+/**
  * to_int
  *
  * Floats are truncated to integer values, strings with leadings
@@ -934,7 +949,7 @@ bytes to_bytes(int* characters, string encoding);
 
 bytes to_bytes(bytes bytesequence);
 
-bytes to_bytes(int* bytes);
+bytes to_bytes(int* byte_values);
 
 /**
  * to_array
@@ -969,7 +984,7 @@ mixed * to_array(mixed * arr);
 
 mixed * to_array(struct s arr);
 
-mixed * to_array(lpctype arr);
+lpctype * to_array(lpctype arr);
 
 
 
@@ -1001,7 +1016,7 @@ void tls_refresh_certs();
  * @since Introduced in LDMud 3.3.474 and following, backported to 3.2.11.
  *
  */
-int tls_query_connection_state(object ob);
+varargs int tls_query_connection_state(object ob);
 
 /**
  * tls_query_connection_info
@@ -1033,7 +1048,7 @@ int tls_query_connection_state(object ob);
  * @since Introduced in LDMud 3.3.474 and following, backported to 3.2.11.
  *
  */
-int * tls_query_connection_info(object ob);
+varargs int * tls_query_connection_info(object ob);
 
 /**
  * tls_init_connection
@@ -1077,7 +1092,7 @@ int * tls_query_connection_info(object ob);
         during logon.
  *
  */
-int tls_init_connection(object ob);
+varargs int tls_init_connection(object ob);
 
 int tls_init_connection(object ob, string fun, string|object fob, varargs mixed extra);
 
@@ -1108,7 +1123,7 @@ string tls_error(int errorno);
  * @since Introduced in LDMud 3.3.474 and following, backported to 3.2.11.
  *
  */
-void tls_deinit_connection(object ob);
+varargs void tls_deinit_connection(object ob);
 
 /**
  * tls_check_certificate
@@ -1620,7 +1635,7 @@ void swap(object obj, int flags = 0);
 /**
  * structp
  *
- * Return 1 if arg is a struct.
+ * @returns {arg is struct mixed} 1 if arg is a struct.
  *
  * @since Introducted in LDMud 3.3.273.
  *
@@ -2125,7 +2140,7 @@ mixed * sort_array(mixed *arr, closure cl, varargs mixed extra);
  * Starts a snoop from 'snooper' on 'snoopee', or if 'snoopee' is not
  * given, terminates any snoop from 'snooper'.
  * 
- * Return <snoopee> on success, or 0 for a failure (including snooping
+ * Return 1 on success, or 0 for a failure (including snooping
  * loops).
  * 
  * The snoop is checked with the master object for validity.  It
@@ -2142,9 +2157,9 @@ mixed * sort_array(mixed *arr, closure cl, varargs mixed extra);
  *
  *
  */
-object snoop(object snooper);
+int snoop(object snooper);
 
-object snoop(object snooper, object snoopee);
+int snoop(object snooper, object snoopee);
 
 /**
  * sl_open
@@ -2201,7 +2216,7 @@ int sl_insert_id();
  * @since Added in LDMud 3.3.713.
  *
  */
-mixed * sl_exec(varargs string statement);
+mixed * sl_exec(string statement, varargs mixed *args);
 
 /**
  * sl_close
@@ -2422,9 +2437,9 @@ int shadow(object ob);
         Since LDMud 3.3.719 obsoleted by hash().
  *
  */
-string sha1(string arg , int iterations );
-string sha1(bytes  arg , int iterations );
-string sha1(int  * arg , int iterations );
+string sha1(string arg , void|int iterations );
+string sha1(bytes  arg , void|int iterations );
+string sha1(int  * arg , void|int iterations );
 
 /**
  * sgn
@@ -2682,6 +2697,8 @@ void set_driver_hook(int what, string arg);
 
 void set_driver_hook(int what, string *arg);
 
+void set_driver_hook(int what, mapping arg);
+
 /**
  * set_bit
  *
@@ -2766,7 +2783,7 @@ int send_udp(string host, int port, int * message);
         LDMud 3.3.318 introduced the ERQ_CB_STRING flag.
  *
  */
-int send_erq(int request, bytes|int * data, closure callback);
+int send_erq(int request, bytes|int * data, void|closure callback);
 
 /**
  * say
@@ -2931,8 +2948,8 @@ string save_value(mixed value, int format);
         LDMud 3.5.0 added savefile format version 2.
  *
  */
-varargs int    save_object(string name, int format);
 varargs string save_object(int format);
+varargs int    save_object(string name, int format);
 
 /**
  * rusage
@@ -3342,13 +3359,9 @@ string regreplace(string txt, string pattern,closure|string replacepattern, int 
  */
 string   regmatch(string text, string pattern);
 
-string   regmatch(string text, string pattern, int opt);
+mixed    regmatch(string text, string pattern, int opt);
 
-string   regmatch(string text, string pattern, int opt, int start);
-
-string * regmatch(string text, string pattern, int opt);
-
-string * regmatch(string text, string pattern, int opt, int start);
+mixed    regmatch(string text, string pattern, int opt, int start);
 
 /**
  * regexplode
@@ -3514,7 +3527,7 @@ varargs string read_file(string file, int start, int number, string encoding);
  * @since LDMud 3.6.5 accepts start offsets before the beginning of the file.
  *
  */
-bytes read_bytes(string file, int start, int number);
+bytes read_bytes(string file, void|int start, void|int number);
 
 /**
  * random
@@ -4661,7 +4674,7 @@ int next_bit (string str, int start, int find_cleared);
  * @since LDMud 3.6.5 introduced lightweight objects.
  *
  */
-lwobject new_lwobject(varargs string name );
+lwobject new_lwobject(string name, varargs mixed *args);
 
 /**
  * net_connect
@@ -4823,14 +4836,16 @@ int mkdir(string path);
  * @since Introduced in LDMud 3.2.9.
  *
  */
-int    min(varargs int arg );
-float  min(varargs float arg );
-int    min(int *arg_array);
-float  min(float *arg_array);
-string min(varargs string arg );
-bytes  min(varargs bytes arg );
-string min(string|bytes *arg_array);
-bytes  min(bytes *arg_array);
+int         min(int arg, varargs int *args);
+float       min(float arg, varargs float *args);
+int|float   min(int|float arg, varargs <int|float> *args);
+string      min(string arg, varargs string *args);
+bytes       min(bytes arg, varargs bytes *args);
+int         min(int *arg_array);
+float       min(float *arg_array);
+int|float   min(<int|float> *arg_array);
+string      min(string *arg_array);
+bytes       min(bytes *arg_array);
 
 /**
  * member
@@ -4870,11 +4885,11 @@ int member(mapping m, mixed key);
  * @since Introduced in LDMud 3.3
  *
  */
-string md5_crypt(string str, int seed);
+string md5_crypt(string str, void|int seed);
 
 string md5_crypt(string str, string seed);
 
-string md5_crypt(bytes str, int seed);
+string md5_crypt(bytes str, void|int seed);
 
 string md5_crypt(bytes str, string seed);
 
@@ -4907,9 +4922,9 @@ string md5_crypt(bytes str, string seed);
         Since LDMud 3.3.719 obsoleted by hash().
  *
  */
-string md5(string arg , int iterations);
-string md5(bytes arg , int iterations);
-string md5(int *  arg , int iterations);
+string md5(string arg , void|int iterations);
+string md5(bytes arg , void|int iterations);
+string md5(int *  arg , void|int iterations);
 
 /**
  * max
@@ -4927,10 +4942,16 @@ string md5(int *  arg , int iterations);
  * @since Introduced in LDMud 3.2.9.
  *
  */
-string|bytes max(varargs string|bytes arg );
-string|bytes max(string|bytes *arg_array);
-int|float    max(varargs int|float arg );
-int|float    max(int|float *arg_array);
+int         max(int arg, varargs int *args);
+float       max(float arg, varargs float *args);
+int|float   max(int|float arg, varargs <int|float> *args);
+string      max(string arg, varargs string *args);
+bytes       max(bytes arg, varargs bytes *args);
+int         max(int *arg_array);
+float       max(float *arg_array);
+int|float   max(<int|float> *arg_array);
+string      max(string *arg_array);
+bytes       max(bytes *arg_array);
 
 /**
  * match_command
@@ -5026,9 +5047,11 @@ mixed * map_objects(string   *arr, string fun, varargs mixed extra );
  * @since In LDMud 3.2.6 renamed from map_mapping() and complemented by map().
  *
  */
-mapping map_indices(mapping m, string func, varargs string|object ob );
-
-mapping map_indices(mapping m, varargs closure cl );
+mapping map_indices(mapping m, string func, string|object|lwobject ob, varargs mixed extra);
+mapping map_indices(mapping m, closure cl, varargs mixed extra);
+// A function name alone, or followed by arguments that aren't an object, calls it in this_object().
+mapping map_indices(mapping m, string func);
+mapping map_indices(mapping m, string func, mixed extra, varargs mixed extras);
 
 /**
  * map
@@ -5111,14 +5134,27 @@ mapping map_indices(mapping m, varargs closure cl );
 mixed * map(mixed *arg, string func, string|object ob, varargs mixed extra);
 mixed * map(mixed *arg, closure cl, varargs mixed extra);
 varargs mixed * map(mixed *arg, mapping m, int idx);
-mixed * map(struct arg s, string func, string|object ob, varargs mixed extra);
-mixed * map(struct arg s, closure cl, varargs mixed extra);
-varargs mixed * map(struct arg s, mapping m , int idx);
 mapping map(mapping arg, string func, string|object ob, varargs mixed extra);
 mapping map(mapping arg, closure cl, varargs mixed extra);
 string map(string arg, string func, string|object ob, varargs mixed extra);
 string map(string arg, closure cl, varargs mixed extra);
 varargs string map(string arg, mapping m , int idx);
+// func_spec: map() also takes bytes, and maps each byte (an int) to a byte
+bytes map(bytes arg, string func, string|object ob, varargs mixed extra);
+bytes map(bytes arg, closure cl, varargs mixed extra);
+varargs bytes map(bytes arg, mapping m , int idx);
+mixed * map(struct arg s, string func, string|object ob, varargs mixed extra);
+mixed * map(struct arg s, closure cl, varargs mixed extra);
+varargs mixed * map(struct arg s, mapping m , int idx);
+// A function name alone, or followed by arguments that aren't an object, calls it in this_object().
+mixed * map(mixed *arg, string func);
+string  map(string arg, string func);
+bytes   map(bytes arg, string func);
+mapping map(mapping arg, string func);
+mixed * map(mixed *arg, string func, mixed extra, varargs mixed extras);
+string  map(string arg, string func, mixed extra, varargs mixed extras);
+bytes   map(bytes arg, string func, mixed extra, varargs mixed extras);
+mapping map(mapping arg, string func, mixed extra, varargs mixed extras);
 
 /**
  * make_shared_string
@@ -5318,6 +5354,26 @@ mapping m_allocate(int size, int width);
 varargs mapping m_add(mapping map, mixed key, varargs mixed data);
 
 /**
+ * coroutinep
+ *
+ * @returns {arg is coroutine} 1 if the argument is a coroutine.
+ *
+ * @since Introduced in LDMud 3.6.5.
+ *
+ */
+int coroutinep(mixed arg);
+
+/**
+ * lpctypep
+ *
+ * @returns {arg is lpctype} 1 if the argument is an LPC type.
+ *
+ * @since Introduced in LDMud 3.6.7.
+ *
+ */
+int lpctypep(mixed arg);
+
+/**
  * lwobjectp
  *
  * @returns {arg is lwobject} 1 if arg is a lightweight object.
@@ -5477,7 +5533,7 @@ float log(int|float arg);
  * @since Introduced in LDMud 3.2.9.
  *
  */
-int * localtime(int clock);
+varargs int * localtime(int clock);
 
 int * localtime(int *uclock);
 
@@ -5562,7 +5618,7 @@ string load_name(string obj);
  * enable_commands() has been called from inside the ob).
  * ob may be 0.
  * @param ob the object to check
- * @returns {ob is __LPC_CONFIG_LIBFILES_PLAYER} 1 if ob is a living object, 0 otherwise
+ * @returns 1 if ob is a living object, 0 otherwise
  * @example 
  * living(this_player())
  *
@@ -5617,11 +5673,9 @@ int living(object ob);
  */
 mixed limited(closure fun);
 
-mixed limited(closure fun, int tag, varargs int value );
+mixed limited(closure fun, int tag, int value, varargs int *tags_and_values);
 
-mixed limited(closure fun, int *limits);
-
-mixed limited(closure fun, int *limits, mixed *args);
+mixed limited(closure fun, int *limits, varargs mixed *args);
 
 /**
  * last_instructions
@@ -5650,7 +5704,7 @@ mixed limited(closure fun, int *limits, mixed *args);
         The absolute stack depth information was added in LDMud 3.2.8.
  *
  */
-string * last_instructions(int length, int verbose);
+string * last_instructions(int length, void|int verbose);
 
 /**
  * last_bit
@@ -6083,9 +6137,9 @@ mixed * input_to_info(object player);
  */
 void input_to(string|closure fun);
 
-void input_to(string|closure fun, varargs int flag );
-
-void input_to(string|closure fun, int flag, varargs string|closure prompt );
+// With INPUT_PROMPT in <flag> the first extra argument is the prompt (a string or closure);
+// the remaining arguments are passed on to <fun>.
+void input_to(string|closure fun, int flag, varargs mixed *args);
 
 /**
  * inherit_list
@@ -6298,7 +6352,7 @@ string idna_to_ascii(string name);
  * @since Introduced in LDMud 3.3.713.
  *
  */
-string idna_stringprep(string str, int profile, int flags);
+string idna_stringprep(string str, int profile, void|int flags);
 
 /**
  * hmac
@@ -6422,7 +6476,7 @@ varargs string hash(int method, int *  arg , int iterations  );
  * @since Introduced in LDMud 3.2.9.
  *
  */
-int * gmtime(int clock);
+varargs int * gmtime(int clock);
 
 int * gmtime(int *uclock);
 
@@ -6438,7 +6492,7 @@ int * gmtime(int *uclock);
  * @since Since 3.2.1@47, this creator() is an alias for this efun.
  *
  */
-string getuid(object|lwobject ob);
+varargs string getuid(object|lwobject ob);
 
 /**
  * geteuid
@@ -6452,7 +6506,7 @@ string getuid(object|lwobject ob);
         Since 3.2.7, this efun is always available.
  *
  */
-string geteuid(object|lwobject ob);
+varargs string geteuid(object|lwobject ob);
 
 /**
  * get_type_info
@@ -6571,7 +6625,7 @@ int get_eval_cost();
  *
  *
  */
-mixed * get_error_file(string name, int set_forget_flag);
+varargs mixed * get_error_file(string name, int set_forget_flag);
 
 /**
  * get_dir
@@ -6782,7 +6836,31 @@ void garbage_collection(string filename, int flag);
  * @since LDMud 3.6.7 introduced RETURN_FUNCTION_LPCTYPE.
  *
  */
-mixed * functionlist(object|lwobject|string ob, int flags);
+varargs mixed * functionlist(object|lwobject|string ob, int flags);
+
+/**
+ * variable_list
+ *
+ * Return an array with information about <ob>'s variables. For every
+ * variable, the values selected by <flags> are stored in this order:
+ * the name, the flags, the type (an int from <lpctypes.h> with
+ * RETURN_FUNCTION_TYPE, an lpctype with RETURN_FUNCTION_LPCTYPE) and
+ * the value (RETURN_VARIABLE_VALUE).
+ *
+ * <ob> may be given as an object or as a filename; a filename does not
+ * load the object. Asking for the value of another object's variables
+ * causes a privilege_violation("variable_list", <ob>).
+ *
+ * <flags> are bin-or'ed from <functionlist.h>: the RETURN_* flags above,
+ * and NAME_INHERITED, TYPE_MOD_STATIC (TYPE_MOD_NOSAVE),
+ * TYPE_MOD_PRIVATE, TYPE_MOD_PROTECTED and NAME_HIDDEN to leave out
+ * those variables. The default is RETURN_FUNCTION_NAME.
+ *
+ * @since Introduced in LDMud 3.2.10.
+ * @since LDMud 3.6.7 introduced RETURN_FUNCTION_LPCTYPE.
+ *
+ */
+mixed * variable_list(object|lwobject|string ob, int flags = 1);
 
 /**
  * function_exists
@@ -6876,7 +6954,7 @@ mixed function_exists(string str, object|lwobject ob, int flags);
         introduced with 3.2.1.
  *
  */
-mixed funcall(closure cl, varargs mixed arg );
+mixed funcall(closure|mixed cl, varargs mixed arg );
 
 /**
  * floor
@@ -7044,8 +7122,11 @@ int find_call_out(closure func);
         by efun filter().
  *
  */
-mapping filter_indices(mapping m, string func, varargs string|object ob );
-mapping filter_indices(mapping m, varargs closure cl );
+mapping filter_indices(mapping m, string func, string|object|lwobject ob, varargs mixed extra);
+mapping filter_indices(mapping m, closure cl, varargs mixed extra);
+// A function name alone, or followed by arguments that aren't an object, calls it in this_object().
+mapping filter_indices(mapping m, string func);
+mapping filter_indices(mapping m, string func, mixed extra, varargs mixed extras);
 
 /**
  * filter
@@ -7104,8 +7185,21 @@ mixed * filter(mixed *arg, mapping map, varargs mixed extra);
 string  filter(string arg, string fun, string|object ob, varargs mixed extra);
 string  filter(string arg, closure cl, varargs mixed extra);
 string  filter(string arg, mapping map, varargs mixed extra);
+// func_spec: filter() also takes bytes, and keeps the bytes (ints) the test accepts
+bytes   filter(bytes arg, string fun, string|object ob, varargs mixed extra);
+bytes   filter(bytes arg, closure cl, varargs mixed extra);
+bytes   filter(bytes arg, mapping map, varargs mixed extra);
 mapping filter(mapping arg, string func, string|object ob, varargs mixed extra);
 mapping filter(mapping arg, closure cl, varargs mixed extra);
+// A function name alone, or followed by arguments that aren't an object, calls it in this_object().
+mixed * filter(mixed *arg, string fun);
+string  filter(string arg, string fun);
+bytes   filter(bytes arg, string fun);
+mapping filter(mapping arg, string fun);
+mixed * filter(mixed *arg, string fun, mixed extra, varargs mixed extras);
+string  filter(string arg, string fun, mixed extra, varargs mixed extras);
+bytes   filter(bytes arg, string fun, mixed extra, varargs mixed extras);
+mapping filter(mapping arg, string fun, mixed extra, varargs mixed extras);
 
 /**
  * file_size
@@ -7188,7 +7282,9 @@ bytes *  explode(bytes str, bytes del);
  */
 string expand_define(string name);
 
-string expand_define(string name, varargs string arg );
+// The man page shows (string name, string arg, ...), but func_spec allows only two arguments and
+// f_expand_define (lex.c) reads one arg ("TODO: Right now, only one arg is evaluated.").
+string expand_define(string name, string arg);
 
 /**
  * exp
@@ -8536,11 +8632,11 @@ varargs string ctime(int *uclock);
  *
  *
  */
-string crypt(string str, int seed);
+string crypt(string str, void|int seed);
 
 string crypt(string str, string seed);
 
-string crypt(bytes str, int seed);
+string crypt(bytes str, void|int seed);
 
 string crypt(bytes str, string seed);
 
@@ -9386,8 +9482,9 @@ int clonep(mixed  arg);
         share_variables pragma.
  *
  */
-object clone_object(varargs string name );
-object clone_object(varargs object template );
+// Extra arguments are passed on to create().
+object clone_object(string name, varargs mixed *args);
+object clone_object(object template, varargs mixed *args);
 
 /**
  * clear_bit
@@ -9619,8 +9716,8 @@ int caller_stack_depth();
  * @since Introduced in LDMud 3.6.2.
  *
  */
-unknown call_strict(object|string ob, varargs string func );
-unknown call_strict(object*|string* ob, varargs string func );
+unknown call_strict(object|lwobject|string ob, string func, varargs mixed *args);
+unknown call_strict(object*|lwobject*|string* ob, string func, varargs mixed *args);
 
 /**
  * call_resolved
@@ -9657,9 +9754,9 @@ unknown call_strict(object*|string* ob, varargs string func );
         LDMud 3.6.2 added array calls.
  *
  */
-int call_resolved(mixed result, object ob, varargs string func );
+int call_resolved(mixed result, object|lwobject|string ob, string func, varargs mixed *args);
 
-int* call_resolved(mixed* result, object* ob, varargs string func );
+int* call_resolved(mixed* result, object*|lwobject*|string* ob, string func, varargs mixed *args);
 
 /**
  * call_out_info
@@ -9819,8 +9916,8 @@ void call_out(closure cl, int delay, varargs mixed arg );
         LDMud 3.5.0 made the call on arrays of objects non-optional.
  *
  */
-unknown call_other(object ob, string fun, varargs mixed arg );
-unknown call_other(object *ob, string fun, varargs mixed arg );
+unknown call_other(object|lwobject|string ob, string fun, varargs mixed arg );
+unknown call_other(object*|lwobject*|string* ob, string fun, varargs mixed arg );
 
 /**
  * call_direct_strict
@@ -9850,8 +9947,8 @@ unknown call_other(object *ob, string fun, varargs mixed arg );
  * @since Introduced in LDMud 3.6.2.
  *
  */
-unknown call_direct_strict(object|string ob, varargs string func );
-unknown call_direct_strict(object*|string* ob, varargs string func );
+unknown call_direct_strict(object|lwobject|string ob, string func, varargs mixed *args);
+unknown call_direct_strict(object*|lwobject*|string* ob, string func, varargs mixed *args);
 
 /**
  * call_direct_resolved
@@ -9884,8 +9981,8 @@ unknown call_direct_strict(object*|string* ob, varargs string func );
         LDMud 3.6.2 added array calls.
  *
  */
-int call_direct_resolved(mixed result, object ob, varargs string func );
-int* call_direct_resolved(mixed* result, object* ob, varargs string func );
+int call_direct_resolved(mixed result, object|lwobject|string ob, string func, varargs mixed *args);
+int* call_direct_resolved(mixed* result, object*|lwobject*|string* ob, string func, varargs mixed *args);
 
 /**
  * call_direct
@@ -9954,8 +10051,8 @@ int* call_direct_resolved(mixed* result, object* ob, varargs string func );
         LDMud 3.5.0 made the call on arrays of objects non-optional.
  *
  */
-unknown call_direct(object ob, string fun, varargs mixed arg );
-unknown call_direct(object *ob, string fun, varargs mixed arg );
+unknown call_direct(object|lwobject|string ob, string fun, varargs mixed arg );
+unknown call_direct(object*|lwobject*|string* ob, string fun, varargs mixed arg );
 
 /**
  * call_coroutine
@@ -10039,7 +10136,7 @@ object blueprint(string|object|lwobject ob);
  * @since Introduced in 3.2@82.
  *
  */
-closure bind_lambda(closure c, object|lwobject ob);
+closure bind_lambda(closure c, void|object|lwobject ob);
 
 /**
  * binary_message
@@ -10070,7 +10167,7 @@ closure bind_lambda(closure c, object|lwobject ob);
         Argument 'flags' introduced in 3.2.1@60.
  *
  */
-int binary_message(int *|bytes message, int flags);
+int binary_message(int *|bytes message, void|int flags);
 
 /**
  * baseof
@@ -10121,9 +10218,9 @@ int baseof(struct b s1, struct s s2);
  * @since Introduced in 3.2.1@61.
  *
  */
-int attach_erq_demon(object ob,     int do_close);
+int attach_erq_demon(object ob,     void|int do_close);
 
-int attach_erq_demon(string obname, int do_close);
+int attach_erq_demon(string obname, void|int do_close);
 
 /**
  * atan2
@@ -10205,7 +10302,7 @@ float asin(float n);
         LDMud 3.3.266 added support for structs.
  *
  */
-mixed apply(varargs closure cl );
+mixed apply(closure|mixed cl, varargs mixed *args);
 
 /**
  * and_bits
